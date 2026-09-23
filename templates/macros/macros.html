@@ -1,0 +1,156 @@
+{% macro dense_meta(type, date, draft=false) %}
+<div class="dense-meta-row">
+    <span class="meta-tag">{{ type | upper }}</span>
+    <span class="meta-dot">·</span>
+    <time class="meta-date">{{ date | date(format="%Y-%m-%d") }}</time>
+    {% if draft %}
+        <span class="meta-dot">·</span>
+        <span class="meta-draft">[DRAFT]</span>
+    {% endif %}
+</div>
+{% endmacro dense_meta %}
+
+{% macro page_header(title) %}
+<div class="dense-page-header">
+    <div class="section-indicator">:: SECTION_ROOT</div>
+    <h1 class="header-headline">{{ title }}<span class="accent-dot">.</span></h1>
+</div>
+{% endmacro page_header %}
+
+{% macro list_posts(pages) %}
+<div class="dense-post-list">
+    {% for page in pages %}
+    <article class="post-row-item">
+        <div class="post-row-meta">
+            <span class="meta-badge">DOC_{{ loop.index }}</span>
+            <span class="meta-dot">·</span>
+            <time class="post-row-date">{{ page.date | date(format="%Y-%m-%d") }}</time>
+            {% if page.draft %}
+            <span class="meta-draft">[DRAFT]</span>
+            {% endif %}
+        </div>
+        <div class="post-row-main">
+            <h2 class="post-row-title">
+                <a href="{{ page.permalink }}">{{ page.title }}</a>
+            </h2>
+            {% if page.description %}
+            <p class="post-row-desc">{{ page.description }}</p>
+            {% elif page.summary %}
+            <p class="post-row-desc">{{ page.summary | striptags | truncate(length=140) }}</p>
+            {% endif %}
+        </div>
+        <div class="post-row-action">
+            <a href="{{ page.permalink }}" class="bracket-action">[OPEN →]</a>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% endmacro list_posts %}
+
+{% macro cards_posts(pages) %}
+<div class="dense-cards-grid">
+    {% for page in pages %}
+    <div class="sharp-card">
+        {% if page.extra.local_image %}
+            <div class="card-thumb-container">
+                <img class="sharp-card-img" alt="{{ page.title }}" src="{{ get_url(path=page.extra.local_image) }}" loading="lazy" />
+            </div>
+        {% elif page.extra.remote_image %}
+            <div class="card-thumb-container">
+                <img class="sharp-card-img" alt="{{ page.title }}" src="{{ page.extra.remote_image }}" loading="lazy" />
+            </div>
+        {% else %}
+            <div class="card-thumb-container card-thumb-placeholder">
+                <div class="placeholder-graphic">
+                    <span class="placeholder-icon">◈</span>
+                    <span class="placeholder-title">{{ page.title | upper }}</span>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="sharp-card-body">
+            <div class="dense-meta-row">
+                <span class="meta-tag">PRJ_{{ loop.index }}</span>
+                {% if page.date %}
+                <span class="meta-dot">·</span>
+                <time class="meta-date">{{ page.date | date(format="%Y-%m-%d") }}</time>
+                {% endif %}
+            </div>
+
+            <h2 class="sharp-card-title">
+                <a href="{{ page.permalink }}">{{ page.title }}</a>
+            </h2>
+
+            <div class="sharp-card-desc">
+                {% if page.description %}
+                    {{ page.description }}
+                {% elif page.summary %}
+                    {{ page.summary | striptags | truncate(length=120) }}
+                {% endif %}
+            </div>
+
+            <div class="sharp-card-footer">
+                {% if page.extra.link_to %}
+                    <a href="{{ page.extra.link_to }}" target="_blank" rel="noopener noreferrer" class="bracket-action">[SOURCE ↗]</a>
+                {% endif %}
+                <a href="{{ page.permalink }}" class="bracket-action">[DETAILS →]</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endmacro cards_posts %}
+
+{% macro content(page) %}
+<article class="article-viewport">
+    <header class="article-header">
+        {% if page.date %}
+            {{ self::dense_meta(type="DISPATCH", date=page.date, draft=page.draft) }}
+        {% endif %}
+
+        <h1 class="article-title">{{ page.title }}<span class="accent-dot">.</span></h1>
+
+        {% if page.extra.tldr %}
+        <div class="tldr-box">
+            <span class="tldr-tag">TL;DR // SUMMARY:</span>
+            <p>{{ page.extra.tldr }}</p>
+        </div>
+        {% endif %}
+    </header>
+
+    {% if page.toc and config.extra.toc | default(value=false) %}
+    <nav class="article-toc">
+        <div class="toc-header">[TABLE OF CONTENTS]</div>
+        <ul>
+        {% for h1 in page.toc %}
+            <li>
+                <a href="{{ h1.permalink | safe }}">{{ h1.title }}</a>
+                {% if h1.children %}
+                <ul>
+                    {% for h2 in h1.children %}
+                    <li>
+                        <a href="{{ h2.permalink | safe }}">{{ h2.title }}</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </li>
+        {% endfor %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    <div class="article-body">
+        {{ page.content | safe }}
+    </div>
+
+    {% if page.taxonomies and page.taxonomies.tags %}
+    <div class="article-tags-row">
+        <span class="tags-label">INDEXED_TAGS:</span>
+        {% for tag in page.taxonomies.tags %}
+            <a class="bracket-tag" href="{{ get_taxonomy_url(kind='tags', name=tag) | safe }}">[{{ tag | upper }}]</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+</article>
+{% endmacro content %}

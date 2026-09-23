@@ -1,0 +1,45 @@
+{% import "macros/macros.html" as post_macros %}
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+{% include "partials/header.html" %}
+
+<body class="site-body">
+    <div class="content-wrapper">
+        {% include "partials/nav.html" %}
+
+        <main class="main-viewport">
+            {% block main_content %}
+            {% endblock main_content %}
+        </main>
+
+        <footer class="site-footer">
+            <div class="footer-hairline"></div>
+            
+            <div class="footer-content">
+                <nav class="footer-nav">
+                    <a href="/projects" class="bracket-link">[PROJECTS]</a>
+                    <a href="/posts" class="bracket-link">[POSTS]</a>
+                    <a href="/about" class="bracket-link">[ABOUT]</a>
+                    <a href="/#contact" class="bracket-link">[CONTACT]</a>
+                </nav>
+
+                <div class="footer-meta">
+                    <div class="footer-socials">
+                        {% for social in config.extra.socials %}
+                        <a rel="me" href="{{ social.url }}" target="_blank" rel="noopener noreferrer" class="bracket-social">
+                            [{{ social.name | upper }}]
+                        </a>
+                        {% endfor %}
+                    </div>
+                    <div class="footer-copy">
+                        <span class="copy-sec">SEC // SYS.VER.2026</span>
+                        <span class="copy-sep">·</span>
+                        <span class="copy-text">© {{ now() | date(format="%Y") }} {{ config.title }}</span>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

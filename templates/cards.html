@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block main_content %}
+    <div class="section-container">
+        {{ post_macros::page_header(title=section.title) }}
+
+        <main class="section-cards-view">
+            {% if paginator %}
+                {% set show_pages = paginator.pages %}
+            {% else %}
+                {% set show_pages = section.pages %}
+            {% endif %}
+
+            {{ post_macros::cards_posts(pages=show_pages) }}
+        </main>
+
+        {% if paginator %}
+        <nav class="pagination-bar">
+            {% if paginator.previous %}
+                <a href="{{ paginator.previous }}" class="bracket-action pagination-btn" aria-label="Previous Page">[← PREVIOUS]</a>
+            {% else %}
+                <span class="pagination-disabled">[← PREVIOUS]</span>
+            {% endif %}
+
+            <span class="pagination-counter">PAGE {{ paginator.current_index }} / {{ paginator.number_pagers }}</span>
+
+            {% if paginator.next %}
+                <a href="{{ paginator.next }}" class="bracket-action pagination-btn" aria-label="Next Page">[NEXT →]</a>
+            {% else %}
+                <span class="pagination-disabled">[NEXT →]</span>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </div>
+{% endblock main_content %}

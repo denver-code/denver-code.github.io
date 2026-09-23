@@ -1,0 +1,89 @@
+{% import "macros/macros.html" as post_macros %}
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    {% if page.extra.meta %}
+         {% for data in page.extra.meta %}
+             <meta 
+                 {% for key, value in data%}
+                     {% if key == "property" and value == "og:title"%}
+                         {% set_global page_has_og_title = true -%}
+                     {% endif %}
+                     {% if key == "property" and value == "og:description"%}
+                         {% set_global page_has_og_description = true -%}
+                     {% endif %}
+                     {% if key == "name" and value == "description"%}
+                         {% set_global page_has_description = true -%}
+                     {% endif %}
+                     {{ key }}="{{ value }}"
+                {% endfor %}
+            />
+        {% endfor %}
+    {% endif %}
+
+    {# Site title #}
+    {% set current_path = current_path | default(value="/") %}
+    {% if current_path == "/" %}
+    <title>{{ config.title | default(value="denver-code") }}</title>
+    {% if not page_has_og_title %}
+        <meta property="og:title" content="{{ config.title | default(value="denver-code") }}" />
+    {% endif %}
+    {% else %}
+    <title>
+        {% if page.title %} {{ page.title }} | {{ config.title }}
+        {% elif section.title %} {{ section.title }} | {{ config.title }}
+        {% elif config.title %} {{ config.title }}
+        {% else %} Post {% endif %}
+    </title>
+    {% if not page_has_og_title %}
+        <meta property="og:title" content="{% if page.title -%}{{ page.title }}{% elif section.title -%}{{ section.title }}{% else -%}{{ config.title }}{% endif -%}" />
+    {% endif %}
+    {% endif %}
+
+    {% if not page_has_og_description %}
+        {% if page.description %}
+            <meta property="og:description" content="{{ page.description }}" />
+        {% elif config.description %}
+            <meta property="og:description" content="{{ config.description }}" />
+        {% endif %}
+    {% endif %}
+
+    {# Google Fonts: Inter & JetBrains Mono #}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+    {# Fallback / bundled fonts if offline #}
+    <link href="{{ get_url(path="fonts.css") }}" rel="stylesheet" />
+
+    {# Analytics #}
+    {% if config.extra.analytics.enabled %}
+        {% if config.extra.analytics.umami.website_id %}
+            {% set website_id = config.extra.analytics.umami.website_id %}
+            {% set host_url = config.extra.analytics.umami.host_url | default(value="https://umami-azure-one.vercel.app") %}
+            <script async src="/js/imamu.js" data-website-id="{{ website_id }}" data-host-url="{{ host_url }}"></script>
+        {% endif %}
+    {% endif %}
+
+    {# RSS #}
+    <link rel="alternate" type="application/atom+xml" title="{{ config.title }}" href="{{ get_url(path="atom.xml", trailing_slash=false) }}">
+
+    {# Stylesheets #}
+    {% set theme = config.extra.theme | default(value="dark") %}
+    {% if theme == "dark" %}
+        <link rel="stylesheet" type="text/css" href="{{ get_url(path="theme/dark.css") }}" />
+    {% elif theme == "light" %}
+        <link rel="stylesheet" type="text/css" href="{{ get_url(path="theme/light.css") }}" />
+    {% elif theme == "toggle" %}
+        <link rel="stylesheet" type="text/css" href="{{ get_url(path="theme/light.css") }}" />
+        <link id="darkModeStyle" rel="stylesheet" type="text/css" href="{{ get_url(path='theme/dark.css') }}" />
+    {% else %}
+        <link rel="stylesheet" type="text/css" href="{{ get_url(path="theme/dark.css") }}" />
+    {% endif %}
+
+    <link rel="stylesheet" type="text/css" media="screen" href="{{ get_url(path="main.css") }}" />
+    <link rel="stylesheet" type="text/css" media="screen" href="{{ get_url(path="css/custom.css") }}" />
+</head>

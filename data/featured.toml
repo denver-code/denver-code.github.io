@@ -1,0 +1,7 @@
+# Featured Projects displayed on homepage
+projects = [
+    "projects/egarage.md",
+    "projects/integrityofstellar/index.md",
+    "projects/permeso/index.md",
+    "projects/velo.md"
+]

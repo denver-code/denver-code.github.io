@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block main_content %}
+<div class="homepage-layout">
+    
+    {# 1. HERO / INTRO CARD #}
+    <section class="section-hero">
+        <div class="sharp-hero-card">
+            <div class="card-status-line">
+                <span class="status-indicator"></span>
+                <span class="status-text">SYS.ONLINE // IDENT.SAVENKO_I</span>
+                <span class="card-hash">#001</span>
+            </div>
+            
+            <div class="hero-main">
+                <div class="hero-identity-label">SOFTWARE ENGINEER | STUDENT</div>
+                <h1 class="hero-name">Ihor Savenko<span class="accent-dot">.</span></h1>
+                <p class="hero-bio">
+                    Building robust distributed systems, low-level tooling, reverse engineering software, and secure network infrastructure. Currently pursuing BSc Software Engineering at the University of Portsmouth, UK.
+                </p>
+                <div class="hero-actions">
+                    <a href="/projects" class="bracket-action">[VIEW ALL PROJECTS →]</a>
+                    <a href="#contact" class="bracket-action">[CONTACT]</a>
+                    <a href="/about" class="bracket-action">[ABOUT SYSTEM]</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# 2. WORK EXPERIENCE #}
+    {% set exp_data = load_data(path="data/experience.toml") %}
+    <section class="section-block">
+        <div class="block-header">
+            <span class="block-tag">:: 01_HISTORY</span>
+            <h2 class="block-title">EXPERIENCE & BACKGROUND</h2>
+        </div>
+
+        <div class="experience-stack">
+            {% for item in exp_data.experience %}
+            <div class="experience-row">
+                <div class="exp-meta-bar">
+                    <span class="exp-dates">{{ item.dates }}</span>
+                    <span class="exp-sep">·</span>
+                    <span class="exp-company">{{ item.company | upper }}</span>
+                </div>
+                <div class="exp-content">
+                    <h3 class="exp-role">{{ item.role }}</h3>
+                    <div class="exp-desc">{{ item.description | markdown(inline=true) | safe }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    {# 3. FEATURED PROJECTS #}
+    {% set feat_data = load_data(path="data/featured.toml") %}
+    <section class="section-block">
+        <div class="block-header-between">
+            <div>
+                <span class="block-tag">:: 02_OPERATIONS</span>
+                <h2 class="block-title">FEATURED PROJECTS</h2>
+            </div>
+            <a href="/projects" class="bracket-action view-all-link">[ALL PROJECTS →]</a>
+        </div>
+
+        <div class="dense-cards-grid">
+            {% for prj_path in feat_data.projects %}
+                {% set prj = get_page(path=prj_path) %}
+                <div class="sharp-card">
+                    {% if prj.extra.local_image %}
+                        <div class="card-thumb-container">
+                            <img class="sharp-card-img" alt="{{ prj.title }}" src="{{ get_url(path=prj.extra.local_image) }}" loading="lazy" />
+                        </div>
+                    {% elif prj.extra.remote_image %}
+                        <div class="card-thumb-container">
+                            <img class="sharp-card-img" alt="{{ prj.title }}" src="{{ prj.extra.remote_image }}" loading="lazy" />
+                        </div>
+                    {% else %}
+                        <div class="card-thumb-container card-thumb-placeholder">
+                            <div class="placeholder-graphic">
+                                <span class="placeholder-icon">◈</span>
+                                <span class="placeholder-title">{{ prj.title | upper }}</span>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <div class="sharp-card-body">
+                        <div class="dense-meta-row">
+                            <span class="meta-tag">TARGET_{{ loop.index }}</span>
+                            {% if prj.date %}
+                            <span class="meta-dot">·</span>
+                            <time class="meta-date">{{ prj.date | date(format="%Y-%m-%d") }}</time>
+                            {% endif %}
+                        </div>
+
+                        <h3 class="sharp-card-title">
+                            <a href="{{ prj.permalink }}">{{ prj.title }}</a>
+                        </h3>
+
+                        <div class="sharp-card-desc">
+                            {% if prj.description %}
+                                {{ prj.description }}
+                            {% elif prj.summary %}
+                                {{ prj.summary | striptags | truncate(length=120) }}
+                            {% endif %}
+                        </div>
+
+                        <div class="sharp-card-footer">
+                            {% if prj.extra.link_to %}
+                                <a href="{{ prj.extra.link_to }}" target="_blank" rel="noopener noreferrer" class="bracket-action">[SOURCE ↗]</a>
+                            {% endif %}
+                            <a href="{{ prj.permalink }}" class="bracket-action">[DETAILS →]</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    {# 4. LATEST POSTS #}
+    {% set posts_section = get_section(path="posts/_index.md") %}
+    <section class="section-block">
+        <div class="block-header-between">
+            <div>
+                <span class="block-tag">:: 03_DISPATCHES</span>
+                <h2 class="block-title">LATEST DISPATCHES</h2>
+            </div>
+            <a href="/posts" class="bracket-action view-all-link">[ALL POSTS →]</a>
+        </div>
+
+        <div class="dense-post-list">
+            {% for post in posts_section.pages | slice(end=3) %}
+            <article class="post-row-item">
+                <div class="post-row-meta">
+                    <span class="meta-badge">LOG_{{ loop.index }}</span>
+                    <span class="meta-dot">·</span>
+                    <time class="post-row-date">{{ post.date | date(format="%Y-%m-%d") }}</time>
+                    {% if post.draft %}
+                    <span class="meta-draft">[DRAFT]</span>
+                    {% endif %}
+                </div>
+                <div class="post-row-main">
+                    <h3 class="post-row-title">
+                        <a href="{{ post.permalink }}">{{ post.title }}</a>
+                    </h3>
+                    {% if post.description %}
+                    <p class="post-row-desc">{{ post.description }}</p>
+                    {% elif post.summary %}
+                    <p class="post-row-desc">{{ post.summary | striptags | truncate(length=140) }}</p>
+                    {% endif %}
+                </div>
+                <div class="post-row-action">
+                    <a href="{{ post.permalink }}" class="bracket-action">[READ →]</a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+
+    {# 5. CONTACT FORM #}
+    <section id="contact" class="section-block">
+        <div class="block-header">
+            <span class="block-tag">:: 04_TRANSMISSION</span>
+            <h2 class="block-title">INITIALIZE CONTACT</h2>
+        </div>
+
+        <div class="sharp-contact-box">
+            <div class="contact-header-info">
+                <span class="info-label">CHANNEL: DIRECT_MESSAGE</span>
+                <span class="info-status">SECURE STATIC GATEWAY</span>
+            </div>
+
+            <form id="contact-form" action="{{ config.extra.formspree_endpoint | default(value='https://formspree.io/f/xbjnbqvo') }}" method="POST" class="sharp-form">
+                {# Honeypot anti-spam field #}
+                <div class="form-honeypot" style="display:none !important;" aria-hidden="true">
+                    <label for="gotcha-field">Leave empty</label>
+                    <input type="text" id="gotcha-field" name="_gotcha" tabindex="-1" autocomplete="off" />
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="name" class="sharp-label">NAME // IDENTIFIER</label>
+                        <input type="text" id="name" name="name" class="sharp-input" placeholder="Your Name" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email" class="sharp-label">EMAIL // RETURN_ADDRESS</label>
+                        <input type="email" id="email" name="_replyto" class="sharp-input" placeholder="your@email.com" required />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="message" class="sharp-label">PAYLOAD // MESSAGE</label>
+                    <textarea id="message" name="message" rows="5" class="sharp-textarea" placeholder="Enter transmission details..." required></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" id="submit-btn" class="sharp-submit-btn">[TRANSMIT MESSAGE →]</button>
+                    <span id="form-status" class="form-status-msg" aria-live="polite"></span>
+                </div>
+            </form>
+
+            <script>
+            (function() {
+                var form = document.getElementById('contact-form');
+                var status = document.getElementById('form-status');
+                var submitBtn = document.getElementById('submit-btn');
+
+                if (!form) return;
+
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    submitBtn.disabled = true;
+                    submitBtn.innerText = '[TRANSMITTING...]';
+                    status.className = 'form-status-msg status-pending';
+                    status.innerText = 'PACKET SEND IN PROGRESS...';
+
+                    var data = new FormData(form);
+                    fetch(form.action, {
+                        method: 'POST',
+                        body: data,
+                        headers: {
+                            'Accept': 'application/json'
+                        }
+                    }).then(function(response) {
+                        if (response.ok) {
+                            status.className = 'form-status-msg status-success';
+                            status.innerText = '[TRANSMISSION CONFIRMED] Message received.';
+                            form.reset();
+                            submitBtn.innerText = '[TRANSMIT MESSAGE →]';
+                            submitBtn.disabled = false;
+                        } else {
+                            response.json().then(function(data) {
+                                status.className = 'form-status-msg status-error';
+                                if (data.errors) {
+                                    status.innerText = '[TRANSMISSION FAILED] ' + data.errors.map(function(err){ return err.message; }).join(', ');
+                                } else {
+                                    status.innerText = '[TRANSMISSION FAILED] Status code: ' + response.status;
+                                }
+                                submitBtn.innerText = '[RETRY TRANSMISSION →]';
+                                submitBtn.disabled = false;
+                            }).catch(function() {
+                                status.className = 'form-status-msg status-error';
+                                status.innerText = '[TRANSMISSION ERROR] Unexpected packet fault.';
+                                submitBtn.innerText = '[RETRY TRANSMISSION →]';
+                                submitBtn.disabled = false;
+                            });
+                        }
+                    }).catch(function(error) {
+                        status.className = 'form-status-msg status-error';
+                        status.innerText = '[GATEWAY OFFLINE] Submitting standard form payload...';
+                        // Graceful fallback to native form submission
+                        form.submit();
+                    });
+                });
+            })();
+            </script>
+        </div>
+    </section>
+
+</div>
+{% endblock main_content %}

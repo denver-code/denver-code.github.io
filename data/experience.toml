@@ -1,0 +1,31 @@
+# Work Experience Data (Ordered newest first)
+
+[[experience]]
+company = "Jovo"
+role = "Software Engineer (Part-time)"
+dates = "SEP 2025 — PRESENT"
+description = "Shoreham-by-Sea, England · Hybrid. Developing software systems and core product features. Preceded by Software Engineer Internship (Jun 2025 – Sep 2025)."
+
+[[experience]]
+company = "Veylor HQ"
+role = "Founder & Lead Engineer — eGarage"
+dates = "FEB 2026 — PRESENT"
+description = "Self-employed · Remote. Architected and scaled a multi-product automotive SaaS platform from inception to production, on a single headless microservices backend powering multiple client apps."
+
+[[experience]]
+company = "Freelance"
+role = "Freelance Developer"
+dates = "FEB 2017 — FEB 2025"
+description = "Remote. Website development, Telegram/Discord bots, parsers/scrapers, mobile apps, plugins."
+
+[[experience]]
+company = "OBOZREVATEL"
+role = "iTalent Technical Moderator"
+dates = "SEP 2019 — JAN 2025"
+description = "Indirect Contract · Ukraine / Remote. Platform moderation, technical oversight, automation bots and participant coordination for nationwide iTalent competitions."
+
+[[experience]]
+company = "University of Portsmouth"
+role = "BSc Software Engineering"
+dates = "2023 — PRESENT"
+description = "Studying computer science fundamentals, low-level architecture, networks, distributed computing, algorithms, and software security in the UK."
