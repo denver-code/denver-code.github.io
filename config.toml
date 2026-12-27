@@ -12,7 +12,7 @@ theme = "ayu-dark"
 [extra]
 use_cdn = false
 theme = "toggle"
-formspree_endpoint = "https://formspree.io/f/xbjnbqvo"
+formspree_endpoint = "https://formspree.io/f/xdezyypy"
 
 menu = [
     { name = "/projects", url = "/projects", weight = 2 },
